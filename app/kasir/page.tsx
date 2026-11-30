@@ -344,12 +344,12 @@ function KasirPortalContent() {
           </span>
           <div className="flex items-center gap-2">
             <img
-              src="/sissi-logo.png"
-              alt="Sissi Heritage Logo"
-              className="w-4 h-4 rounded-[4px] object-cover border border-white/[0.12]"
+              src="/your-brand-logo-white.png"
+              alt="Your Brand Logo"
+              className="h-5 w-auto object-contain"
             />
             <span className="text-[14px] font-semibold tracking-[-0.025em] leading-[1.06] text-[#F5F5F7] whitespace-nowrap">
-              Sissi Heritage · Kasir B2B
+              · Kasir B2B
             </span>
           </div>
         </div>
@@ -421,7 +421,7 @@ function KasirPortalContent() {
           <div className="space-y-3 pt-2 border-t border-white/[0.06]">
             <div className="flex items-center justify-between text-xs">
               <span className="text-[#86868B]">
-                Status Kartu Loyalitas Sissi Heritage
+                Status Kartu Loyalitas Your Brand
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="text-[#86868B] mr-1">Sesuaikan:</span>

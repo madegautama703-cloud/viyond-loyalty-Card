@@ -3,10 +3,10 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Sissi Heritage Loyalty Pass',
-    short_name: 'Sissi Heritage',
+    name: 'Your Brand Loyalty Pass',
+    short_name: 'Your Brand',
     description:
-      'Kartu loyalitas digital 3D Sissi Heritage dengan orientasi giroskopik, grid 8 stempel, kode QR dinamis, dan konsol kasir B2B.',
+      'Kartu loyalitas digital 3D Your Brand dengan orientasi giroskopik, grid 8 stempel, kode QR dinamis, dan konsol kasir B2B.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

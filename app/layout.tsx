@@ -8,13 +8,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Sissi Heritage Loyalty Pass & B2B Console',
+  title: 'Your Brand Loyalty Pass & B2B Console',
   description:
-    'Interactive 3D digital loyalty card with DeviceOrientation tilt, 8-stamp grid, PWA shortcut, and B2B merchant console for Sissi Heritage.',
+    'Interactive 3D digital loyalty card with DeviceOrientation tilt, 8-stamp grid, PWA shortcut, and B2B merchant console for Your Brand.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Sissi Heritage',
+    title: 'Your Brand',
   },
   icons: {
     icon: [
@@ -27,16 +27,16 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'Sissi Heritage Loyalty Pass & B2B Console',
+    title: 'Your Brand Loyalty Pass & B2B Console',
     description:
-      'Interactive 3D digital loyalty card with DeviceOrientation tilt, 8-stamp grid, PWA shortcut, and B2B merchant console for Sissi Heritage.',
+      'Interactive 3D digital loyalty card with DeviceOrientation tilt, 8-stamp grid, PWA shortcut, and B2B merchant console for Your Brand.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sissi Heritage Loyalty Pass & B2B Console',
+    title: 'Your Brand Loyalty Pass & B2B Console',
     description:
-      'Interactive 3D digital loyalty card with DeviceOrientation tilt, 8-stamp grid, PWA shortcut, and B2B merchant console for Sissi Heritage.',
+      'Interactive 3D digital loyalty card with DeviceOrientation tilt, 8-stamp grid, PWA shortcut, and B2B merchant console for Your Brand.',
   },
 };
 

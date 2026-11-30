@@ -93,8 +93,8 @@ const TRANSLATIONS = {
     modePass: 'Fokus Kartu',
     modeDashboard: 'Dasbor B2B',
     exportHtml: 'Ekspor HTML',
-    stageFrontLabel: 'Sisi Depan · Sissi Heritage (/kartu-depan.png)',
-    stageBackLabel: 'Sisi Belakang · 8 Stempel & QR (/kartu-belakang-kosong.png)',
+    stageFrontLabel: 'Sisi Depan · Your Brand (/kartu-depan-v5.png)',
+    stageBackLabel: 'Sisi Belakang · 8 Stempel & QR (/kartu-belakang-v5.png)',
     tiltLabel: 'Kemiringan',
     flipToFront: 'Balik ke Depan',
     flipToBack: 'Balik ke Belakang',
@@ -206,8 +206,8 @@ const TRANSLATIONS = {
     modePass: 'Card Focus',
     modeDashboard: 'B2B Dashboard Mode',
     exportHtml: 'Export HTML',
-    stageFrontLabel: 'Front Face · Sissi Heritage (/kartu-depan.png)',
-    stageBackLabel: 'Back Face · 8 Stamps & QR (/kartu-belakang-kosong.png)',
+    stageFrontLabel: 'Front Face · Your Brand (/kartu-depan-v5.png)',
+    stageBackLabel: 'Back Face · 8 Stamps & QR (/kartu-belakang-v5.png)',
     tiltLabel: 'Tilt',
     flipToFront: 'Flip to Front',
     flipToBack: 'Flip to Back',
@@ -1004,7 +1004,7 @@ export default function DigitalLoyaltyApp() {
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0B0D11" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Sissi Heritage Digital Loyalty Card — PWA</title>
+<title>Your Brand Digital Loyalty Card — PWA</title>
 <style>
   :root { --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif; }
@@ -1036,7 +1036,7 @@ export default function DigitalLoyaltyApp() {
 </head>
 <body>
   <header>
-    <div class="brand">Sissi Heritage</div>
+    <div class="brand">Your Brand</div>
     <button class="btn" id="flipBtn">${t.flipToBack}</button>
   </header>
   <main>
@@ -1236,14 +1236,14 @@ export default function DigitalLoyaltyApp() {
       >
         <a
           href="#top"
-          className="flex items-center gap-2.5 text-[14px] font-semibold tracking-[-0.025em] leading-[1.06] text-[#F5F5F7] whitespace-nowrap shrink-0 group"
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+          aria-label="Your Brand"
         >
           <img
-            src="/sissi-logo.png"
-            alt="Sissi Heritage Logo"
-            className="w-5 h-5 rounded-md object-cover border border-white/[0.12] shadow-sm"
+            src="/your-brand-logo-white.png"
+            alt="Your Brand Logo"
+            className="h-5 w-auto object-contain opacity-95 group-hover:opacity-100 transition-opacity"
           />
-          <span>Sissi Heritage</span>
         </a>
 
         <nav className="hidden md:flex items-center gap-7">
@@ -2391,16 +2391,16 @@ export default function DigitalLoyaltyApp() {
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-[#000000] border border-white/[0.06] space-y-2.5 text-xs">
                   <div className="flex items-center gap-3 pb-2 border-b border-white/[0.06]">
-                    <div className="w-11 h-11 rounded-xl bg-[#4A4928] border border-white/[0.12] overflow-hidden flex items-center justify-center shrink-0 shadow-md">
+                    <div className="w-11 h-11 rounded-xl bg-[#161618] border border-white/[0.12] overflow-hidden flex items-center justify-center p-1.5 shrink-0 shadow-md">
                       <img
-                        src="/sissi-logo.png"
-                        alt="Sissi Heritage"
-                        className="w-full h-full object-cover"
+                        src="/your-brand-logo-white.png"
+                        alt="Your Brand"
+                        className="w-full h-full object-contain"
                       />
                     </div>
                     <div>
                       <div className="font-semibold text-[#F5F5F7] text-sm">
-                        Sissi Heritage Loyalty Card
+                        Your Brand Loyalty Card
                       </div>
                       <div className="text-[#86868B] text-[11px]">
                         PWA Standalone Shortcut · /manifest.webmanifest
