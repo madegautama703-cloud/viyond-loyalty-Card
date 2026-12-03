@@ -13,6 +13,8 @@ import {
   Loader2,
   Plus,
   Minus,
+  AlertCircle,
+  Clock,
 } from 'lucide-react';
 
 const MAX_STAMPS = 8;
@@ -59,6 +61,27 @@ interface SubmittedOrder {
   stampsAfter: number;
 }
 
+type FeedbackTone = 'success' | 'pending' | 'error';
+
+interface ToastState {
+  message: string;
+  tone: FeedbackTone;
+}
+
+interface SubmitFeedback {
+  tone: Exclude<FeedbackTone, 'success'>;
+  title: string;
+  detail: string;
+}
+
+interface KasirSubmitApiResponse {
+  success?: boolean;
+  confirmed?: boolean;
+  status?: 'confirmed' | 'pending' | 'failed';
+  message?: string;
+  confirmedStamps?: number;
+}
+
 function KasirPortalContent() {
   const searchParams = useSearchParams();
   const queryId = searchParams.get('id');
@@ -95,7 +118,10 @@ function KasirPortalContent() {
 
   const [selectedItems, setSelectedItems] = useState<string[]>(['Iced Latte']);
   const [specialNotes, setSpecialNotes] = useState<string>('');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [submitFeedback, setSubmitFeedback] = useState<SubmitFeedback | null>(
+    null
+  );
   const [recentOrders, setRecentOrders] = useState<SubmittedOrder[]>([]);
   const [isEditingId, setIsEditingId] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -145,11 +171,11 @@ function KasirPortalContent() {
     );
   };
 
-  const triggerToast = (msg: string) => {
-    setToastMessage(msg);
+  const triggerToast = (msg: string, tone: FeedbackTone = 'success') => {
+    setToast({ message: msg, tone });
     setTimeout(() => {
-      setToastMessage((current) => (current === msg ? null : current));
-    }, 3800);
+      setToast((current) => (current?.message === msg ? null : current));
+    }, 4500);
   };
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
@@ -157,6 +183,7 @@ function KasirPortalContent() {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setIsEditingId(false);
+    setSubmitFeedback(null);
 
     // Pastikan customerId diambil dari state pelanggan yang sedang aktif di kasir
     let activeCustomerId = customerId.trim();
@@ -233,84 +260,112 @@ function KasirPortalContent() {
       },
     };
 
-    let sentSuccessfully = false;
-
-    // 1. Kirim via internal Next.js API route proxy (mencegah CORS error & menjaga Content-Type: application/json)
     try {
       const res = await fetch('/api/kasir/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify(payload),
       });
-      if (res.ok) {
-        sentSuccessfully = true;
-      }
-    } catch {
-      // Proxy route failed, try direct fetch fallback below
-    }
 
-    // 2. Direct fetch fallback jika API route tidak merespons
-    if (!sentSuccessfully) {
-      try {
-        const directRes = await fetch(
-          'https://n8n.srv2075779.hstgr.cloud/webhook/input-kasir-sissi',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          }
-        );
-        if (directRes.ok) {
-          sentSuccessfully = true;
-        }
-      } catch {
+      const result: KasirSubmitApiResponse | null = await res
+        .json()
+        .catch(() => null);
+
+      const isConfirmed =
+        res.ok &&
+        res.status === 200 &&
+        result?.status === 'confirmed' &&
+        result?.confirmed === true;
+
+      if (isConfirmed) {
+        const finalStamps =
+          typeof result.confirmedStamps === 'number' &&
+          Number.isFinite(result.confirmedStamps)
+            ? Math.max(0, Math.min(MAX_STAMPS, Math.round(result.confirmedStamps)))
+            : nextStamps;
+
+        setActiveStamps(finalStamps);
+
         try {
-          await fetch(
-            'https://n8n.srv2075779.hstgr.cloud/webhook/input-kasir-sissi',
-            {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain' },
-              body: JSON.stringify(payload),
-            }
+          const savedLocalId = window.localStorage.getItem(
+            STORAGE_KEYS.CUSTOMER_ID
           );
-          sentSuccessfully = true;
+          if (savedLocalId && savedLocalId === activeCustomerId) {
+            window.localStorage.setItem(
+              STORAGE_KEYS.CURRENT_STAMPS,
+              String(finalStamps)
+            );
+          }
         } catch {
-          // Abaikan error jaringan agar kasir tetap dapat melayani
+          // Ignore storage errors
         }
-      }
-    }
 
-    setActiveStamps(nextStamps);
+        const newOrder: SubmittedOrder = {
+          id: orderId,
+          customerId: activeCustomerId,
+          items: orderItems,
+          notes: notesValue,
+          timestamp: timeFormatted,
+          stampsAfter: finalStamps,
+        };
 
-    try {
-      const savedLocalId = window.localStorage.getItem(STORAGE_KEYS.CUSTOMER_ID);
-      if (savedLocalId && savedLocalId === activeCustomerId) {
-        window.localStorage.setItem(
-          STORAGE_KEYS.CURRENT_STAMPS,
-          String(nextStamps)
+        setRecentOrders((prev) => [newOrder, ...prev]);
+        setSpecialNotes('');
+        setSubmitFeedback(null);
+
+        triggerToast(
+          `Pesanan ${orderId} terkirim & +1 Stempel untuk ${activeCustomerId} (${finalStamps}/${MAX_STAMPS})`,
+          'success'
         );
+        return;
       }
+
+      const isPending = res.status === 202 || result?.status === 'pending';
+
+      if (isPending) {
+        // Permintaan diterima n8n namun belum terkonfirmasi tersimpan:
+        // Jangan tambah stempel dan pertahankan isi pesanan agar kasir bisa mencoba lagi.
+        setSubmitFeedback({
+          tone: 'pending',
+          title: 'Menunggu konfirmasi',
+          detail: `Permintaan pesanan ${orderId} telah diterima oleh n8n, namun konfirmasi penyimpanan belum diterima. Stempel belum ditambahkan dan isi pesanan dipertahankan agar Anda dapat mencoba lagi.`,
+        });
+        triggerToast(
+          `Menunggu konfirmasi untuk pesanan ${orderId}. Stempel belum ditambahkan.`,
+          'pending'
+        );
+        return;
+      }
+
+      // Gagal: jangan tambah stempel, jangan tampilkan "Pesanan terkirim", pertahankan isi pesanan.
+      const errorDetail =
+        (typeof result?.message === 'string' && result.message.trim()) ||
+        `Server mengembalikan status ${res.status}.`;
+      setSubmitFeedback({
+        tone: 'error',
+        title: 'Pengiriman pesanan gagal',
+        detail: `${errorDetail} Stempel tidak ditambahkan dan isi pesanan dipertahankan. Silakan coba lagi.`,
+      });
+      triggerToast(
+        `Pengiriman pesanan ${orderId} gagal. Stempel tidak ditambahkan, silakan coba lagi.`,
+        'error'
+      );
     } catch {
-      // Ignore storage errors
+      // Error jaringan: jangan tambah stempel dan pertahankan isi pesanan.
+      setSubmitFeedback({
+        tone: 'error',
+        title: 'Pengiriman pesanan gagal',
+        detail:
+          'Koneksi ke server terputus. Stempel tidak ditambahkan dan isi pesanan dipertahankan. Silakan coba lagi.',
+      });
+      triggerToast(
+        `Pengiriman pesanan ${orderId} gagal karena gangguan jaringan. Silakan coba lagi.`,
+        'error'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const newOrder: SubmittedOrder = {
-      id: orderId,
-      customerId: activeCustomerId,
-      items: orderItems,
-      notes: notesValue,
-      timestamp: timeFormatted,
-      stampsAfter: nextStamps,
-    };
-
-    setRecentOrders((prev) => [newOrder, ...prev]);
-    setSpecialNotes('');
-    setIsSubmitting(false);
-
-    triggerToast(
-      `Pesanan ${orderId} terkirim & +1 Stempel untuk ${activeCustomerId} (${nextStamps}/${MAX_STAMPS})`
-    );
   };
 
   return (
@@ -594,6 +649,30 @@ function KasirPortalContent() {
               />
             </div>
 
+            {/* Inline Status Feedback (Pending / Error) */}
+            {submitFeedback && (
+              <div
+                role="alert"
+                className={`rounded-2xl p-4 border text-xs leading-relaxed flex items-start gap-3 ${
+                  submitFeedback.tone === 'pending'
+                    ? 'bg-amber-500/10 border-amber-400/30 text-amber-200'
+                    : 'bg-red-500/10 border-red-400/30 text-red-200'
+                }`}
+              >
+                {submitFeedback.tone === 'pending' ? (
+                  <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                )}
+                <div className="space-y-1">
+                  <div className="font-semibold text-[#F5F5F7]">
+                    {submitFeedback.title}
+                  </div>
+                  <p className="text-[#F5F5F7]/80">{submitFeedback.detail}</p>
+                </div>
+              </div>
+            )}
+
             {/* Primary Apple Blue Capsule Button (#0071E3) at the bottom */}
             <div className="pt-2">
               <button
@@ -677,13 +756,25 @@ function KasirPortalContent() {
       </main>
 
       {/* Toast Feedback Banner */}
-      {toastMessage && (
+      {toast && (
         <div
           role="status"
-          className="fixed top-14 right-4 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#161618]/95 border border-white/[0.12] text-xs font-medium text-[#F5F5F7] shadow-2xl backdrop-blur-md"
+          className={`fixed top-14 right-4 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#161618]/95 border text-xs font-medium text-[#F5F5F7] shadow-2xl backdrop-blur-md ${
+            toast.tone === 'pending'
+              ? 'border-amber-400/40'
+              : toast.tone === 'error'
+              ? 'border-red-400/40'
+              : 'border-white/[0.12]'
+          }`}
         >
-          <Check className="w-4 h-4 text-[#2997FF] shrink-0" />
-          <span>{toastMessage}</span>
+          {toast.tone === 'pending' ? (
+            <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+          ) : toast.tone === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          ) : (
+            <Check className="w-4 h-4 text-[#2997FF] shrink-0" />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
     </div>
