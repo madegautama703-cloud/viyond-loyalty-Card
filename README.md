@@ -1,19 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Viyond Loyalty Card
 
-# Run and deploy your AI Studio app
+Kartu stempel digital dengan halaman pelanggan di `/` dan panel kasir di `/kasir`.
 
-This contains everything you need to run your app locally.
-https://ai.studio/apps/8c232fa1-d47d-4fde-b472-1fbd7e209cd7
+Atur `KASIR_WEBHOOK_TEST_URL` dan `KASIR_WEBHOOK_PROD_URL` sesuai lingkungan. Logika di `lib/kasir-submit.ts` membedakan transaksi terkonfirmasi, tertunda dan gagal.
 
-## Run Locally
+## Menjalankan aplikasi
 
-**Prerequisites:**  Node.js
+Gunakan Node.js 24 dan npm.
 
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Buka [localhost:3000](http://localhost:3000).
+
+Simpan konfigurasi lokal di `.env.local`. Beberapa rute punya alamat webhook bawaan. Periksa tujuan di kode sebelum mengirim formulir dan gunakan data fiktif untuk pengujian.
+
+## Pemeriksaan
+
+- `npm test` menjalankan tes lokal tanpa menghubungi layanan eksternal.
+- `npm run typecheck` memeriksa tipe TypeScript.
+- `npm run build` membuat versi produksi untuk dijalankan dengan `npm start`.
